@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wired vs. Wireless — Admetec Light Finder</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a1a1a; line-height: 1.6; background: #f7f7f7; }
+
+  .hero { background: linear-gradient(135deg, #0B2545 0%, #13385E 50%, #1B4D7A 100%); color: #fff; padding: 3rem 1.5rem; text-align: center; }
+  .hero-tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.6; margin-bottom: 0.75rem; }
+  .hero h1 { font-size: 2rem; font-weight: 600; margin: 0 0 0.5rem; line-height: 1.2; }
+  .hero p { font-size: 1rem; opacity: 0.7; max-width: 460px; margin: 0 auto; }
+
+  .wrap { max-width: 600px; margin: 0 auto; padding: 2rem 1.5rem 1rem; }
+  .intro { font-size: 0.9rem; color: #555; text-align: center; margin: 0 0 2rem; }
+
+  .q-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 1.25rem; margin-bottom: 12px; }
+  .q-num { font-size: 11px; color: #999; margin-bottom: 4px; }
+  .q-label { font-size: 0.95rem; font-weight: 500; margin-bottom: 12px; color: #1a1a1a; }
+  .scale-row { display: flex; }
+  .scale-btn { flex: 1; padding: 10px 0; border: 1px solid #ddd; background: #fff; color: #666; font-size: 14px; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .scale-btn:first-child { border-radius: 8px 0 0 8px; }
+  .scale-btn:last-child { border-radius: 0 8px 8px 0; }
+  .scale-btn + .scale-btn { margin-left: -1px; }
+  .scale-btn:hover { background: #f5f8fb; }
+  .scale-btn.selected { background: #1B4D7A; color: #fff; font-weight: 600; border-color: #1B4D7A; position: relative; z-index: 1; }
+  .endpoints { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: #999; }
+
+  .btn-calc { display: block; width: 100%; padding: 14px; margin-top: 1rem; background: #ccc; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: default; transition: all 0.2s; opacity: 0.5; font-family: inherit; }
+  .btn-calc.ready { background: #1B4D7A; cursor: pointer; opacity: 1; }
+  .btn-calc.ready:hover { background: #164068; }
+
+  .result-box { margin-top: 1.5rem; background: #fff; border: 2px solid #1B4D7A; border-radius: 16px; padding: 2rem 1.5rem; text-align: center; display: none; }
+  .result-box.show { display: block; }
+  .result-box.override { border-color: #BA7517; }
+
+  .override-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 14px; border-radius: 20px; background: #FFF3D6; color: #8B5E0F; margin-bottom: 1rem; }
+  .meter-labels { display: flex; justify-content: space-between; font-size: 12px; color: #999; margin-bottom: 6px; }
+  .meter-track { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+  .meter-fill { height: 100%; border-radius: 4px; background: #1B4D7A; transition: width 0.6s ease; width: 0; }
+  .meter-fill.amber { background: #BA7517; }
+  .score-label { font-size: 12px; color: #999; margin-bottom: 1.25rem; }
+
+  .result-title { font-size: 1.5rem; font-weight: 600; margin: 0 0 0.75rem; color: #1a1a1a; }
+  .result-body { font-size: 0.9rem; color: #555; text-align: left; line-height: 1.75; margin: 0 0 1.5rem; }
+
+  .ctas { border-top: 1px solid #eee; padding-top: 1.25rem; }
+  .ctas p { font-size: 13px; color: #999; margin: 0 0 0.75rem; }
+  .cta-links { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .cta-links a { font-size: 13px; color: #1B4D7A; text-decoration: none; padding: 8px 16px; border: 1px solid #d0dce8; border-radius: 8px; transition: background 0.15s; }
+  .cta-links a:hover { background: #f0f5fa; }
+
+  .btn-retake { margin-top: 1.25rem; background: none; border: none; color: #999; font-size: 13px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+
+  .footer { text-align: center; padding: 2rem 0 1rem; border-top: 1px solid #eee; margin-top: 2rem; }
+  .footer-brand { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #999; margin-bottom: 6px; }
+  .footer p { font-size: 13px; color: #999; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">Admetec Light Finder</div>
+  <h1>Wired or wireless —<br>which one are you?</h1>
+  <p>7 quick questions. One clear answer. Find the light style that fits the way you work.</p>
+</div>
+
+<div class="wrap">
+  <p class="intro">Both wired and wireless are great options. This quiz helps you figure out which one matches your workflow, preferences, and daily routine — so you can pick with confidence.</p>
+
+  <div id="questions"></div>
+
+  <button class="btn-calc" id="calcBtn" onclick="calculate()">Answer all 7 questions (0/7)</button>
+
+  <div class="result-box" id="resultBox">
+    <div id="overrideTag"></div>
+    <div class="meter-labels"><span>⚡ Wired</span><span>Wireless 📡</span></div>
+    <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="score-label" id="scoreLabel"></div>
+    <h2 class="result-title" id="resultTitle"></h2>
+    <p class="result-body" id="resultBody"></p>
+    <div class="ctas">
+      <p>Want to learn more?</p>
+      <div class="cta-links">
+        <a href="#">Read the full guide</a>
+        <a href="#">Download brochure</a>
+        <a href="#">Chat with AI consultant</a>
+        <a href="#">Talk to an Admetec rep</a>
+      </div>
+    </div>
+    <button class="btn-retake" onclick="reset()">Retake quiz</button>
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand">Admetec</div>
+    <p>Your magnification determines your light. Your preference determines the style. Admetec takes care of the rest.</p>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q: "How much light intensity do you typically need?", low: "Minimum is fine", high: "I never have enough", reverse: true },
+  { q: "How do you feel about wearing wires?", low: "Don't bother me at all", high: "Can't stand them", reverse: false },
+  { q: "How long are your typical procedures?", low: "Short — under an hour", high: "Marathon — 4+ hours straight", reverse: true },
+  { q: "How important is a fast setup and teardown?", low: "I don't mind the routine", high: "It needs to be instant", reverse: false },
+  { q: "How sensitive is your nose bridge to weight?", low: "Not sensitive at all", high: "Every gram matters", reverse: true },
+  { q: "Do you wear headwear or have hair that cables interfere with?", low: "No — nothing in the way", high: "Always — headwear or thick hair", reverse: false },
+  { q: "How important is easy access to light controls while working?", low: "Set it and forget it", high: "I adjust constantly — need instant access", reverse: false }
+];
+
+const answers = {};
+const container = document.getElementById("questions");
+
+questions.forEach((item, qi) => {
+  const card = document.createElement("div");
+  card.className = "q-card";
+  card.innerHTML = `
+    <div class="q-num">Question ${qi + 1} of ${questions.length}</div>
+    <div class="q-label">${item.q}</div>
+    <div class="scale-row" id="scale-${qi}">
+      ${[1,2,3,4,5,6].map(v => `<button class="scale-btn" id="btn-${qi}-${v}" onclick="pick(${qi},${v})">${v}</button>`).join("")}
+    </div>
+    <div class="endpoints"><span>${item.low}</span><span>${item.high}</span></div>
+  `;
+  container.appendChild(card);
+});
+
+function pick(qi, val) {
+  answers[qi] = val;
+  for (let v = 1; v <= 6; v++) {
+    document.getElementById(`btn-${qi}-${v}`).className = v === val ? "scale-btn selected" : "scale-btn";
+  }
+  const count = Object.keys(answers).length;
+  const btn = document.getElementById("calcBtn");
+  if (count === questions.length) {
+    btn.textContent = "Show my result";
+    btn.className = "btn-calc ready";
+  } else {
+    btn.textContent = `Answer all 7 questions (${count}/7)`;
+    btn.className = "btn-calc";
+  }
+  document.getElementById("resultBox").className = "result-box";
+}
+
+function calculate() {
+  if (Object.keys(answers).length < questions.length) return;
+
+  const titleEl = document.getElementById("resultTitle");
+  const bodyEl = document.getElementById("resultBody");
+  const tagEl = document.getElementById("overrideTag");
+  const meterEl = document.getElementById("meterFill");
+  const scoreEl = document.getElementById("scoreLabel");
+  const box = document.getElementById("resultBox");
+  const calcBtn = document.getElementById("calcBtn");
+
+  tagEl.innerHTML = "";
+
+  if (answers[0] === 6) {
+    meterEl.style.width = "12%";
+    meterEl.className = "meter-fill amber";
+    scoreEl.textContent = "";
+    tagEl.innerHTML = '<span class="override-tag">Priority override — light intensity</span>';
+    box.className = "result-box show override";
+    titleEl.textContent = "We recommend wired.";
+    bodyEl.textContent = "It doesn\u2019t matter whether you prefer wires or not \u2014 you need serious light intensity, and that\u2019s the one thing you can\u2019t compromise on. When your clinical work demands maximum illumination, everything else takes a back seat. Wired lights deliver the highest lux output available within any brand\u2019s lineup, and for someone whose answer to \u201chow much light do you need\u201d is \u201cI never have enough,\u201d that extra power makes a real difference at the chair. We recommend wired \u2014 not because of the cable, but because of the light.";
+  } else if (answers[4] === 6) {
+    meterEl.style.width = "12%";
+    meterEl.className = "meter-fill amber";
+    scoreEl.textContent = "";
+    tagEl.innerHTML = '<span class="override-tag">Priority override — ergonomic comfort</span>';
+    box.className = "result-box show override";
+    titleEl.textContent = "We recommend wired.";
+    bodyEl.textContent = "Since you have a very sensitive nose bridge, comfort has to come first \u2014 before convenience, before setup speed, before anything else. You\u2019re the person who feels every gram on the frame by hour three, and by the end of a long day it\u2019s all you can think about. A wired light moves the battery off your head and onto your belt, which means noticeably less weight where it matters most. For someone like you, that ergonomic relief throughout a full working day is worth more than the freedom of wireless. We recommend wired \u2014 not for the specs, but for the comfort.";
+  } else {
+    let total = 0;
+    questions.forEach((item, qi) => {
+      total += item.reverse ? (7 - answers[qi]) : answers[qi];
+    });
+    const pct = Math.round(((total - 7) / 35) * 100);
+    meterEl.style.width = pct + "%";
+    meterEl.className = "meter-fill";
+    scoreEl.textContent = pct + "% toward wireless";
+
+    if (pct <= 50) {
+      box.className = "result-box show";
+      titleEl.textContent = "You\u2019re a wired person.";
+      bodyEl.textContent = "You\u2019re all about performance and endurance. Long battery life, maximum brightness, and the lightest possible headpiece \u2014 that\u2019s what matters to you. The cable doesn\u2019t bother you, and the setup routine is just part of the job. You\u2019re the kind of practitioner who wants the best specs and is willing to work with a wire to get them. A wired light was made for someone like you.";
+    } else {
+      box.className = "result-box show";
+      titleEl.textContent = "You\u2019re a wireless person.";
+      bodyEl.textContent = "You don\u2019t like wires \u2014 plain and simple. The tugging, the snagging, the routing through your clothing, the setup and teardown every single time \u2014 none of that is for you. You want to take your loupes out of the case, snap the battery on, and start working. You value freedom, speed, and accessibility, and a wireless light gives you all three. Go wireless and don\u2019t look back.";
+    }
+  }
+
+  calcBtn.style.display = "none";
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function reset() {
+  for (const qi in answers) delete answers[qi];
+  questions.forEach((_, qi) => {
+    for (let v = 1; v <= 6; v++) {
+      document.getElementById(`btn-${qi}-${v}`).className = "scale-btn";
+    }
+  });
+  document.getElementById("resultBox").className = "result-box";
+  const btn = document.getElementById("calcBtn");
+  btn.textContent = "Answer all 7 questions (0/7)";
+  btn.className = "btn-calc";
+  btn.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>
